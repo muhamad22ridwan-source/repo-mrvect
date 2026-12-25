@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MRVECT — AI Jersey Pattern Extractor</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Base Typography & Smooth Scrolling */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #050811;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Liquid Glass Animated Background Orbs */
+        @keyframes float-orb-1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(40px, -60px) scale(1.1); }
+            66% { transform: translate(-30px, 30px) scale(0.95); }
+        }
+        @keyframes float-orb-2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(-50px, 40px) scale(1.15); }
+            66% { transform: translate(40px, -30px) scale(0.9); }
+        }
+        @keyframes float-orb-3 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, 50px) scale(1.08); }
+        }
+
+        .orb-1 { animation: float-orb-1 18s ease-in-out infinite; }
+        .orb-2 { animation: float-orb-2 22s ease-in-out infinite; }
+        .orb-3 { animation: float-orb-3 15s ease-in-out infinite; }
+
+        /* Liquid Glass Surface Classes */
+        .liquid-glass {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow:
+                0 8px 32px 0 rgba(0, 0, 0, 0.37),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.25),
+                inset 0 -1px 0 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .liquid-glass-subtle {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .liquid-btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #6366f1 50%, #8b5cf6 100%);
+            background-size: 200% 200%;
+            box-shadow:
+                0 10px 25px -5px rgba(99, 102, 241, 0.5),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.35);
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .liquid-btn-primary:hover:not(:disabled) {
+            background-position: 100% 100%;
+            transform: translateY(-2px);
+            box-shadow:
+                0 15px 30px -5px rgba(139, 92, 246, 0.6),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.45);
+        }
+        .liquid-btn-primary:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        /* Checkerboard pattern for transparent preview */
+        .checkerboard-bg {
+            background-color: #0f172a;
+            background-image:
+                linear-gradient(45deg, rgba(255,255,255,0.06) 25%, transparent 25%),
+                linear-gradient(-45deg, rgba(255,255,255,0.06) 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.06) 75%),
+                linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.06) 75%);
+            background-size: 24px 24px;
+            background-position: 0 0, 0 12px, 12px -12px, -12px 0px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
+
+        /* Shimmer Loading Effect */
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .shimmer-bar {
+            background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(129,140,248,0.35) 50%, rgba(255,255,255,0.05) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite linear;
+        }
+    </style>
+</head>
+<body class="min-h-screen relative selection:bg-indigo-500/40 selection:text-white">
+
+    <!-- Liquid Ambient Background -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="orb-1 absolute -top-24 -left-24 w-[480px] h-[480px] rounded-full bg-blue-600/25 blur-[110px]"></div>
+        <div class="orb-2 absolute top-1/3 -right-32 w-[520px] h-[520px] rounded-full bg-indigo-600/25 blur-[120px]"></div>
+        <div class="orb-3 absolute -bottom-32 left-1/3 w-[440px] h-[440px] rounded-full bg-cyan-500/20 blur-[110px]"></div>
+        <!-- Subtle Grid Overlay -->
+        <div class="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:28px_28px] opacity-40"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col min-h-screen">
+
+        <!-- Header / Navbar -->
+        <header class="liquid-glass rounded-3xl px-5 py-3.5 sm:px-7 sm:py-4 flex items-center justify-between mb-6 sm:mb-8">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/30 border border-white/25">
+                    <i data-lucide="layers" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight bg-gradient-to-r from-white via-blue-100 to-indigo-200 bg-clip-text text-transparent">
+                            MRVECT
+                        </h1>
+                        <span class="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">
+                            AI Studio
+                        </span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-slate-300/80 leading-tight">
+                        Flat Pattern &amp; Jersey Artwork Extractor
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <span class="hidden sm:inline-flex items-center gap-1.5 text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-400/25 px-3 py-1.5 rounded-full">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Siap Cetak Resolusi Tinggi
+                </span>
+            </div>
+        </header>
+
+        <!-- Toast / Notification Banner (Hidden by default, no alert()) -->
+        <div id="toastBox" class="hidden fixed bottom-6 right-6 z-50 max-w-sm liquid-glass rounded-2xl p-4 border-l-4 transition-all duration-300 transform translate-y-2 opacity-0">
+            <div class="flex items-start gap-3">
+                <i id="toastIcon" data-lucide="info" class="w-5 h-5 mt-0.5 shrink-0"></i>
+                <div class="text-sm text-slate-100" id="toastMessage">Pesan notifikasi</div>
+                <button onclick="hideToast()" class="text-slate-400 hover:text-white ml-auto">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Workspace Grid -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 items-start">
+
+            <!-- Left Column: Upload & Controls -->
+            <section class="lg:col-span-5 flex flex-col gap-5">
+
+                <!-- Upload Card -->
+                <div class="liquid-glass rounded-3xl p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="font-display font-bold text-base sm:text-lg text-white flex items-center gap-2">
+                            <i data-lucide="upload-cloud" class="w-5 h-5 text-blue-400"></i>
+                            1. Upload Foto Jersey
+                        </h2>
+                        <button id="clearUploadBtn" onclick="resetUpload()" class="hidden text-xs text-rose-300 hover:text-rose-200 flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-500/10 border border-rose-500/25 transition">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus
+                        </button>
+                    </div>
+
+                    <!-- Drop Zone -->
+                    <div id="dropZone"
+                         class="relative group rounded-2xl border-2 border-dashed border-white/20 hover:border-blue-400/70 bg-white/[0.02] hover:bg-blue-500/[0.05] transition-all duration-300 p-6 sm:p-8 text-center cursor-pointer overflow-hidden min-h-[220px] flex flex-col items-center justify-center">
+                        <input id="fileInput" type="file" accept="image/png, image/jpeg, image/webp" class="hidden">
+
+                        <!-- Default Placeholder State -->
+                        <div id="uploadPlaceholder" class="flex flex-col items-center gap-3 pointer-events-none">
+                            <div class="w-14 h-14 rounded-2xl liquid-glass-subtle flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                <i data-lucide="shirt" class="w-7 h-7 text-blue-300"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm sm:text-base font-medium text-white">
+                                    Tarik &amp; lepas foto jersey di sini
+                                </p>
+                                <p class="text-xs text-slate-400 mt-1">
+                                    atau klik untuk memilih file (JPG, PNG, WEBP)
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Uploaded Preview State -->
+                        <div id="uploadPreviewWrap" class="hidden w-full flex flex-col items-center gap-3">
+                            <img id="uploadPreviewImg" src="" alt="Preview Jersey" class="max-h-56 w-auto rounded-xl object-contain shadow-xl border border-white/15">
+                            <span id="uploadFileName" class="text-xs text-slate-300 truncate max-w-full px-3 py-1 rounded-full bg-white/10 border border-white/10"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Card -->
+                <div class="liquid-glass rounded-3xl p-5 sm:p-6">
+                    <h2 class="font-display font-bold text-base sm:text-lg text-white flex items-center gap-2 mb-4">
+                        <i data-lucide="sliders-horizontal" class="w-5 h-5 text-indigo-400"></i>
+                        2. Pengaturan Ekstraksi AI
+                    </h2>
+
+                    <div class="space-y-4">
+                        <!-- Toggle Switches -->
+                        <label class="flex items-center justify-between gap-3 p-3 rounded-2xl liquid-glass-subtle cursor-pointer hover:bg-white/[0.06] transition">
+                            <div>
+                                <div class="text-sm font-medium text-white">Hapus Teks, Nama &amp; Nomor</div>
+                                <div class="text-xs text-slate-400">Bersihkan teks jersey, sponsor, dan angka</div>
+                            </div>
+                            <input id="optRemoveText" type="checkbox" checked class="w-5 h-5 rounded accent-indigo-500 cursor-pointer">
+                        </label>
+
+                        <label class="flex items-center justify-between gap-3 p-3 rounded-2xl liquid-glass-subtle cursor-pointer hover:bg-white/[0.06] transition">
+                            <div>
+                                <div class="text-sm font-medium text-white">Hapus Logo, Crest &amp; Tag</div>
+                                <div class="text-xs text-slate-400">Sisakan hanya motif &amp; pola murni</div>
+                            </div>
+                            <input id="optRemoveLogos" type="checkbox" checked class="w-5 h-5 rounded accent-indigo-500 cursor-pointer">
+                        </label>
+
+                        <!-- Aspect Ratio Selector -->
+                        <div class="p-3 rounded-2xl liquid-glass-subtle">
+                            <label for="optAspect" class="block text-sm font-medium text-white mb-2">Rasio Output Persegi Panjang</label>
+                            <select id="optAspect" class="w-full rounded-xl bg-slate-900/80 border border-white/15 text-sm text-white px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="3:4">3:4 — Portrait Jersey Standar</option>
+                                <option value="1:1">1:1 — Persegi / Seamless Tile</option>
+                                <option value="4:3">4:3 — Landscape</option>
+                                <option value="2:3">2:3 — Tinggi (Full Front Panel)</option>
+                            </select>
+                        </div>
+
+                        <!-- Extra Instruction -->
+                        <div class="p-3 rounded-2xl liquid-glass-subtle">
+                            <label for="optExtra" class="block text-sm font-medium text-white mb-1.5">Catatan Tambahan (Opsional)</label>
+                            <textarea id="optExtra" rows="2" placeholder="Contoh: Pertahankan garis putih di sisi kiri dan kanan..." class="w-full rounded-xl bg-slate-900/70 border border-white/15 text-xs sm:text-sm text-white placeholder-slate-500 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Generate Button -->
+                    <button id="generateBtn" onclick="generateFlatPattern()" disabled
+                            class="mt-5 w-full liquid-btn-primary disabled:opacity-45 disabled:cursor-not-allowed rounded-2xl py-3.5 px-6 font-display font-bold text-sm sm:text-base text-white flex items-center justify-center gap-2.5">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                        <span id="generateBtnText">Ekstrak Pola Flat Sekarang</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Column: Result Canvas -->
+            <section class="lg:col-span-7 flex flex-col gap-5">
+                <div class="liquid-glass rounded-3xl p-5 sm:p-6 flex flex-col min-h-[540px] sm:min-h-[600px]">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h2 class="font-display font-bold text-base sm:text-lg text-white flex items-center gap-2">
+                                <i data-lucide="wand-2" class="w-5 h-5 text-cyan-400"></i>
+                                Hasil Ekstraksi Flat (MRVECT)
+                            </h2>
+                            <p class="text-xs text-slate-400">Pola bersih tanpa siluet baju, kerah, lipatan &amp; bayangan</p>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button id="downloadBtn" onclick="downloadResult()" disabled
+                                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 disabled:opacity-40 disabled:cursor-not-allowed text-white border border-white/15 transition">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                Download PNG
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Canvas Area -->
+                    <div class="relative flex-1 rounded-2xl checkerboard-bg border border-white/15 overflow-hidden flex items-center justify-center p-4 sm:p-6 min-h-[420px]">
+
+                        <!-- Empty State -->
+                        <div id="resultEmpty" class="text-center max-w-sm flex flex-col items-center gap-3">
+                            <div class="w-16 h-16 rounded-3xl liquid-glass-subtle flex items-center justify-center border border-white/15">
+                                <i data-lucide="image" class="w-8 h-8 text-slate-400"></i>
+                            </div>
+                            <h3 class="font-display font-semibold text-white text-base">Belum Ada Hasil</h3>
+                            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                                Unggah foto jersey di panel kiri, lalu tekan tombol <span class="text-indigo-300 font-medium">Ekstrak Pola Flat Sekarang</span>.
+                            </p>
+                        </div>
+
+                        <!-- Loading State -->
+                        <div id="resultLoading" class="hidden w-full max-w-md text-center flex flex-col items-center gap-4">
+                            <div class="relative w-20 h-20 flex items-center justify-center">
+                                <div class="absolute inset-0 rounded-full border-4 border-indigo-500/20"></div>
+                                <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-blue-400 border-r-indigo-400 animate-spin"></div>
+                                <i data-lucide="sparkles" class="w-7 h-7 text-blue-300 animate-pulse"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-bold text-white text-base sm:text-lg">AI Sedang Merekonstruksi Pola...</h3>
+                                <p class="text-xs text-slate-300 mt-1">
+                                    Menghapus siluet baju, kerah, lipatan, bayangan, &amp; meratakan motif ke kanvas datar.
+                                </p>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                                <div class="h-full w-full shimmer-bar"></div>
+                            </div>
+                        </div>
+
+                        <!-- Result Image -->
+                        <img id="resultImg" src="" alt="Hasil Pola Flat MRVECT" class="hidden max-h-[520px] w-auto rounded-xl object-contain shadow-2xl border border-white/20">
+                    </div>
+
+                    <!-- Footer Info inside Result Card -->
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-slate-400">
+                        <span class="flex items-center gap-1.5">
+                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+                            Ditenagai Gemini 3.1 Flash Image
+                        </span>
+                        <span id="statusBadge" class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300">
+                            Menunggu Gambar
+                        </span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="mt-8 text-center text-xs text-slate-500">
+            &copy; 2026 <span class="text-slate-300 font-semibold">MRVECT</span> — Liquid Glass AI Design Studio.
+        </footer>
+    </div>
+
+    <script>
+        // Initialize Lucide icons on load
+        lucide.createIcons();
+
+        // State Variables
+        let uploadedBase64 = null;
+        let uploadedMimeType = 'image/png';
+        let generatedDataUrl = null;
+        let toastTimeout = null;
+
+        // DOM Elements
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+        const uploadPreviewWrap = document.getElementById('uploadPreviewWrap');
+        const uploadPreviewImg = document.getElementById('uploadPreviewImg');
+        const uploadFileName = document.getElementById('uploadFileName');
+        const clearUploadBtn = document.getElementById('clearUploadBtn');
+        const generateBtn = document.getElementById('generateBtn');
+        const generateBtnText = document.getElementById('generateBtnText');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const resultEmpty = document.getElementById('resultEmpty');
+        const resultLoading = document.getElementById('resultLoading');
+        const resultImg = document.getElementById('resultImg');
+        const statusBadge = document.getElementById('statusBadge');
+
+        // Custom Toast Notification (No alert/confirm)
+        function showToast(message, type = 'info') {
+            const box = document.getElementById('toastBox');
+            const msgEl = document.getElementById('toastMessage');
+            const iconEl = document.getElementById('toastIcon');
+
+            msgEl.textContent = message;
+            box.classList.remove('border-blue-400', 'border-emerald-400', 'border-rose-400', 'hidden');
+            
+            if (type === 'success') {
+                box.classList.add('border-emerald-400');
+                iconEl.setAttribute('data-lucide', 'check-circle-2');
+                iconEl.className = 'w-5 h-5 mt-0.5 shrink-0 text-emerald-400';
+            } else if (type === 'error') {
+                box.classList.add('border-rose-400');
+                iconEl.setAttribute('data-lucide', 'alert-circle');
+                iconEl.className = 'w-5 h-5 mt-0.5 shrink-0 text-rose-400';
+            } else {
+                box.classList.add('border-blue-400');
+                iconEl.setAttribute('data-lucide', 'info');
+                iconEl.className = 'w-5 h-5 mt-0.5 shrink-0 text-blue-400';
+            }
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                box.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(hideToast, 4500);
+        }
+
+        function hideToast() {
+            const box = document.getElementById('toastBox');
+            box.classList.add('translate-y-2', 'opacity-0');
+            setTimeout(() => box.classList.add('hidden'), 300);
+        }
+
+        // File Upload Event Listeners
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('border-blue-400', 'bg-blue-500/10');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('border-blue-400', 'bg-blue-500/10');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-blue-400', 'bg-blue-500/10');
+            const files = e.dataTransfer.files;
+            if (files && files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        // Process uploaded file into Base64
+        function handleFile(file) {
+            if (!file.type.startsWith('image/')) {
+                showToast('Mohon unggah file gambar yang valid (JPG, PNG, atau WEBP).', 'error');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const dataUrl = event.target.result;
+                uploadedMimeType = file.type || 'image/png';
+                uploadedBase64 = dataUrl.split(',')[1];
+
+                uploadPreviewImg.src = dataUrl;
+                uploadFileName.textContent = file.name;
+                uploadPlaceholder.classList.add('hidden');
+                uploadPreviewWrap.classList.remove('hidden');
+                clearUploadBtn.classList.remove('hidden');
+                generateBtn.disabled = false;
+                statusBadge.textContent = 'Gambar Siap Diproses';
+                showToast('Foto jersey berhasil diunggah!', 'success');
+            };
+            reader.onerror = () => {
+                showToast('Gagal membaca file gambar. Coba lagi.', 'error');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Reset Upload State
+        function resetUpload() {
+            uploadedBase64 = null;
+            fileInput.value = '';
+            uploadPreviewImg.src = '';
+            uploadPlaceholder.classList.remove('hidden');
+            uploadPreviewWrap.classList.add('hidden');
+            clearUploadBtn.classList.add('hidden');
+            generateBtn.disabled = true;
+            statusBadge.textContent = 'Menunggu Gambar';
+        }
+
+        // Exponential Backoff Fetch Helper
+        async function fetchWithRetry(url, options, maxRetries = 3) {
+            let delay = 1000;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    return response;
+                } catch (err) {
+                    if (i === maxRetries - 1) throw err;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // Main AI Pattern Extraction Function
+        async function generateFlatPattern() {
+            if (!uploadedBase64) {
+                showToast('Silakan unggah foto jersey terlebih dahulu.', 'error');
+                return;
+            }
+
+            const removeText = document.getElementById('optRemoveText').checked;
+            const removeLogos = document.getElementById('optRemoveLogos').checked;
+            const aspectRatio = document.getElementById('optAspect').value;
+            const extraNote = document.getElementById('optExtra').value.trim();
+
+            // Build precision prompt based on user controls
+            let prompt = `I want the artwork from this jersey in a completely flat format, expanded based on the visual content, without keeping the shape of the garment. Completely remove the shirt silhouette, collar, sleeves, seams, folds, wrinkles, shadows, fabric texture, hanger, mockup, perspective, and background. Reconstruct only the visible design, pattern, and graphic composition, naturally completing any parts that are hidden or distorted by the garment to turn it into a clean, continuous, centered rectangular piece.`;
+
+            if (removeText && removeLogos) {
+                prompt += ` Remove all unwanted elements such as text, numbers, names, logos, crests, brands, tags, and sponsors.`;
+            } else if (removeText) {
+                prompt += ` Remove all text, numbers, names, and sponsor text, keeping graphic motifs clean.`;
+            } else if (removeLogos) {
+                prompt += ` Remove all logos, crests, brands, and tags.`;
+            }
+
+            if (extraNote) {
+                prompt += ` Additional instruction: ${extraNote}`;
+            }
+
+            prompt += ` Deliver only the final isolated design in a flat 2D format, ready for high-resolution printing, with sharp crisp edges.`;
+
+            // Update UI to Loading State
+            generateBtn.disabled = true;
+            generateBtnText.textContent = 'Memproses...';
+            resultEmpty.classList.add('hidden');
+            resultImg.classList.add('hidden');
+            resultLoading.classList.remove('hidden');
+            downloadBtn.disabled = true;
+            statusBadge.textContent = 'AI Sedang Bekerja...';
+
+            try {
+                // Memanggil endpoint backend aman di Vercel (/api/generate)
+                // Saat di-deploy ke https://mrvect.id, API Key aman di server.
+                const apiUrl = `/api/generate`;
+
+                const payload = {
+                    contents: [{
+                        role: "user",
+                        parts: [
+                            { text: prompt },
+                            {
+                                inlineData: {
+                                    mimeType: uploadedMimeType,
+                                    data: uploadedBase64
+                                }
+                            }
+                        ]
+                    }],
+                    generationConfig: {
+                        responseModalities: ["IMAGE"],
+                        imageConfig: {
+                            aspectRatio: aspectRatio
+                        }
+                    }
+                };
+
+                const response = await fetchWithRetry(apiUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+
+                if (!part || !part.inlineData?.data) {
+                    throw new Error("Respons AI tidak mengandung gambar. Coba unggah ulang gambar yang lebih jelas.");
+                }
+
+                const mime = part.inlineData.mimeType || "image/png";
+                generatedDataUrl = `data:${mime};base64,${part.inlineData.data}`;
+
+                // Show Result
+                resultImg.src = generatedDataUrl;
+                resultLoading.classList.add('hidden');
+                resultImg.classList.remove('hidden');
+                downloadBtn.disabled = false;
+                statusBadge.textContent = 'Selesai • Siap Download';
+                showToast('Pola flat berhasil diekstrak oleh MRVECT AI!', 'success');
+
+            } catch (error) {
+                console.error(error);
+                resultLoading.classList.add('hidden');
+                resultEmpty.classList.remove('hidden');
+                statusBadge.textContent = 'Terjadi Kesalahan';
+                showToast('Gagal memproses gambar: ' + error.message, 'error');
+            } finally {
+                generateBtn.disabled = false;
+                generateBtnText.textContent = 'Ekstrak Pola Flat Sekarang';
+            }
+        }
+
+        // Download Generated Image
+        function downloadResult() {
+            if (!generatedDataUrl) return;
+            const link = document.createElement('a');
+            link.href = generatedDataUrl;
+            link.download = `MRVECT-flat-pattern-${Date.now()}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Gambar pola sedang diunduh!', 'success');
+        }
+    </script>
+</body>
+</html>
